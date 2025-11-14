@@ -69,3 +69,32 @@ def userprefs():
 
     # Render the form with the current data and error messages, if any
     return render_template("userprefs.html", uf=uf, err=err, from_url=from_url)
+
+
+@app.route("/safe_redirect_with_url_for")
+def safe_redirect_with_url_for():
+    # ok: open-redirect
+    return redirect(url_for("main_index"))
+
+
+@app.route("/safe_redirect_with_netloc_check")
+def safe_redirect_with_netloc_check():
+    # ok: open-redirect
+    next_url = request.args.get("next")
+    if next_url and url_parse(next_url).netloc == request.host:
+        return redirect(next_url)
+    return redirect(url_for("main_index"))
+
+
+@app.route("/vulnerable_redirect_from_form", methods=["POST"])
+def vulnerable_redirect_from_form():
+    # ruleid: open-redirect
+    target_url = request.form.get("target")
+    return redirect(target_url)
+
+
+@app.route("/vulnerable_redirect_from_values")
+def vulnerable_redirect_from_values():
+    # ruleid: open-redirect
+    destination = request.values.get("dest")
+    return redirect(destination)

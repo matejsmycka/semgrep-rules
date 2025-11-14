@@ -9,8 +9,14 @@ rules:
       @$APP.route(...)
       def $X(...):
         ...
-        if <... werkzeug.urls.url_parse($V) ...>:
-          ...
+        if <... url_parse($V).netloc == request.host ...>:
+        ...
+  - pattern-not-inside: |
+      @$APP.route(...)
+      def $X(...):
+        ...
+        if <... url_parse($V).netloc == request.host_url ...>:
+        ...
   - pattern-either:
     - pattern: flask.redirect(<... flask.request.$W.get(...) ...>, ...)
     - pattern: flask.redirect(<... flask.request.$W[...] ...>, ...)
@@ -32,6 +38,7 @@ rules:
         $V = flask.request.$W
         ...
         flask.redirect(<... $V ...>, ...)
+  - pattern-not: flask.redirect(flask.url_for(...))
   - pattern-not: flask.redirect(flask.request.path)
   - pattern-not: flask.redirect(flask.request.path + ...)
   - pattern-not: flask.redirect(f"{flask.request.path}...")
